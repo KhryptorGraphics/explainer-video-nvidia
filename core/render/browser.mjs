@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { isInside } from "./server.mjs";
 
 export function findChromeExecutable() {
   if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
@@ -101,7 +102,7 @@ export function resolveTargetUrl(input, baseUrl, repoRoot) {
   }
 
   const repoResolved = path.resolve(repoRoot);
-  if (abs.startsWith(repoResolved)) {
+  if (isInside(repoResolved, abs)) {
     const rel = path.relative(repoResolved, abs).split(path.sep).join("/");
     return { urlPath: `/${rel}`, absHtml: abs, extraMount: null, extraQuery };
   }

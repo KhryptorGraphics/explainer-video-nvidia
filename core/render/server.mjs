@@ -73,6 +73,12 @@ const MIME_TYPES = {
   ".md": "text/markdown; charset=utf-8",
 };
 
+/** True when `target` is `root` or below it. A string prefix test also accepts siblings such as `<root>-x`. */
+export function isInside(root, target) {
+  const rel = path.relative(root, target);
+  return rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
 export function startStaticServer({ rootDir = REPO_ROOT, extraMount = null, port = 0, host = "127.0.0.1" } = {}) {
   const server = http.createServer((req, res) => {
     try {
@@ -83,7 +89,7 @@ export function startStaticServer({ rootDir = REPO_ROOT, extraMount = null, port
       if (extraMount && pathname.startsWith("/external/")) {
         const rel = pathname.slice("/external/".length);
         targetPath = path.resolve(extraMount, rel);
-        if (!targetPath.startsWith(path.resolve(extraMount))) {
+        if (!isInside(extraMount, targetPath)) {
           res.writeHead(403);
           res.end("Forbidden");
           return;
@@ -91,7 +97,7 @@ export function startStaticServer({ rootDir = REPO_ROOT, extraMount = null, port
       } else {
         const rel = pathname.replace(/^\/+/, "");
         targetPath = path.resolve(rootDir, rel);
-        if (!targetPath.startsWith(path.resolve(rootDir))) {
+        if (!isInside(rootDir, targetPath)) {
           res.writeHead(403);
           res.end("Forbidden");
           return;
