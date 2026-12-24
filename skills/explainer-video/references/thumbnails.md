@@ -12,7 +12,7 @@ Find the full checkout at `../../..` from this file or at `$HOME/.cache/doorless
 
 ## Inputs and commands
 
-Run from the repository root, using a fresh output directory each time. All assets are local. Each render writes A/B/C SVG, a contact page, five hook options and evidence, a reusable project, and an optional artwork prompt. Add `--jpeg` on macOS with Swift and WebKit for three JPGs. Other platforms can use the editor's JPG button. SVG typography uses system fonts, so deliver checked JPGs for pixel consistency.
+Run from the repository root, using a fresh output directory each time. All assets are local. Each render writes A/B/C SVG, a contact page, five hook options and evidence, a reusable project, and an optional artwork prompt. Add `--jpeg` for three JPGs (Swift and WebKit on macOS, headless Chrome from this checkout elsewhere). SVG typography uses system fonts, so deliver checked JPGs for pixel consistency.
 
 ```sh
 node skills/explainer-video/scripts/thumbnail.mjs --reference 014 --topic "Recovering deleted files" --hooks hooks.json --image clean.jpg --out covers/new-story

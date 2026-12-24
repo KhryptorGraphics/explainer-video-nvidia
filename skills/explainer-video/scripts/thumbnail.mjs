@@ -13,7 +13,7 @@ for(const key of ['vertical','jpeg','help'])options[key]={type:'boolean'}
 const {values:o}=parseArgs({options})
 if(o.help){
  console.log('Adapt a composition to your content: --reference 014 --topic "…" --image clean.jpg --out NEW_FOLDER')
- console.log('thumbnail.mjs  (--case 046 | --topic "…" | --brief brief.json | --project project.json) --out NEW_FOLDER\n[--evidence "…"] [--layouts 1,10,7] [--hooks hooks.json] [--image file.jpg | --video clip.mp4 --at 2,5,8] [--mode code|art] [--vertical] [--jpeg (macOS)]')
+ console.log('thumbnail.mjs  (--case 046 | --topic "…" | --brief brief.json | --project project.json) --out NEW_FOLDER\n[--evidence "…"] [--layouts 1,10,7] [--hooks hooks.json] [--image file.jpg | --video clip.mp4 --at 2,5,8] [--mode code|art] [--vertical] [--jpeg]')
  process.exit(0)
 }
 function invariant(ok,text){if(!ok)throw Error(text)}
@@ -22,7 +22,6 @@ const out=path.resolve(o.out||'thumbnail-output')
 invariant(!fs.existsSync(out),'Choose a new output directory. Nothing will be overwritten.')
 invariant(!(o.image&&o.video),'Choose one image or video')
 invariant(!o.mode||['art','code'].includes(o.mode),'--mode code or art')
-invariant(!o.jpeg||process.platform==='darwin','--jpeg requires macOS WebKit. Export JPG in the editor on other systems.')
 invariant(fs.existsSync(path.join(kit,'cases.js')), 'Run the thumbnail script from a full explainer-video checkout containing docs/thumbnails.')
 const load=f=>import(pathToFileURL(path.join(kit,f)).href)
 globalThis.ThumbFrames={}
@@ -110,5 +109,8 @@ if(briefOnly){
 }
 const entry=pathToFileURL(path.join(kit,'project.html')).href
 write('open.html','<!doctype html><meta charset="utf-8"><title>Thumbnail drafts</title><style>body{background:#141416;color:white;font:16px system-ui;margin:3vw}a{color:#ffdd45}section{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw}img{width:100%}pre{white-space:pre-wrap}</style><h2>'+E.esc(p.topic)+'</h2><section>'+Array.from('ABC',s=>'<a href="'+s+'.svg"><img src="'+s+'.svg" alt="'+s+'">'+s+'</a>').join('')+'</section><pre>'+E.esc(summary)+'</pre><a href="'+E.esc(entry)+'">Open a local project</a>  ·  选择工程文件 → project.json')
-if(o.jpeg)execFileSync('swift',[path.join(self,'thumbnail-jpeg.swift'),out],{stdio:'inherit',timeout:90000})
+if(o.jpeg){
+ if(process.platform==='darwin')execFileSync('swift',[path.join(self,'thumbnail-jpeg.swift'),out],{stdio:'inherit',timeout:90000})
+ else await (await import('./thumbnail-jpeg.mjs')).exportJpegs(out)
+}
 console.log('Created '+out+' ('+(p.vertical?'1080x1920':'1280x720')+')')

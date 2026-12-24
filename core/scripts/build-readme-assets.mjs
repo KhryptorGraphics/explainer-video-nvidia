@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { startStaticServer, REPO_ROOT } from "../render/server.mjs";
+import { startStaticServer, REPO_ROOT, resolvePythonBin } from "../render/server.mjs";
 import { launchHeadlessBrowser } from "../render/browser.mjs";
 import { loadAllStyles, groupByStation } from "./build-catalog.mjs";
 
@@ -67,7 +67,7 @@ if w > 0 and im.width != w:
     im = im.resize((w, h), Image.Resampling.LANCZOS)
 im.save(sys.argv[2], format="WEBP", quality=int(sys.argv[4]), method=4)
 `;
-  execFileSync("python3", ["-c", py, inPng, outWebp, String(width), String(quality)]);
+  execFileSync(resolvePythonBin({ imaging: true }), ["-c", py, inPng, outWebp, String(width), String(quality)]);
 }
 
 function framesToAnimatedWebp(framesDir, outWebp, width = 600, durMs = 85) {
@@ -95,7 +95,7 @@ imgs[0].save(
     method=3,
 )
 `;
-  execFileSync("python3", ["-c", py, framesDir, outWebp, String(width), String(durMs)]);
+  execFileSync(resolvePythonBin({ imaging: true }), ["-c", py, framesDir, outWebp, String(width), String(durMs)]);
 }
 
 async function renderStyleCard(browser, baseUrl, style, force = false) {
@@ -198,17 +198,18 @@ async function renderHeroCovers(browser, baseUrl, styles) {
   }
 
   const stillDataUrls = [];
-  const capCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 0.45 });
-  const capPage = await capCtx.newPage();
+  // A context per demo: one page navigating between WebGL demos can deadlock the GPU (see browser.mjs).
   for (const id of candidateIds) {
+    const capCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 0.45 });
+    const capPage = await capCtx.newPage();
     await capPage.goto(`${baseUrl}/styles/${id}/demo/index.html?aspect=16:9&capture=1`, { waitUntil: "networkidle" });
     await capPage.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, { timeout: 12000 });
     const d = await capPage.evaluate(() => window.DUR || 20);
     await capPage.evaluate((sec) => window.seekTo(sec), d * 0.36);
     const jpg = await capPage.screenshot({ type: "jpeg", quality: 88 });
     stillDataUrls.push(`data:image/jpeg;base64,${jpg.toString("base64")}`);
+    await capCtx.close();
   }
-  await capCtx.close();
 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 500 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();

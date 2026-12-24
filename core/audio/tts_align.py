@@ -3,7 +3,7 @@
 explainer-video · core/audio/tts_align.py
 Free Neural TTS & Word/Sentence Timestamp Alignment:
 1. Primary: edge-tts (zero API key, neural English & Chinese voices + exact boundary cues -> captions.json + .srt).
-2. Offline Fallback: macOS `say` + FFmpeg (guarantees local offline tests & previews always succeed).
+2. Offline Fallback: macOS `say` or `espeak-ng` + FFmpeg (else silent timing, so offline tests & previews succeed).
 """
 
 import argparse
@@ -110,25 +110,31 @@ def probe_duration(media_path: str) -> float:
 
 
 def fallback_offline_tts(text: str, out_wav: str, lang: str) -> tuple:
-    """Offline fallback using macOS `say` if available, else clean silence paced at natural WPM."""
+    """Offline fallback using macOS `say` or `espeak-ng` if available, else clean silence paced at natural WPM."""
     os.makedirs(os.path.dirname(os.path.abspath(out_wav)), exist_ok=True)
     clauses = [s.strip() for s in text.replace("。", ".").replace("！", "!").split(".") if s.strip()]
     if not clauses:
         clauses = [text.strip() or "Explainer video"]
 
+    zh = lang.startswith("zh")
+    speak = None
     if platform.system().lower() == "darwin" and shutil.which("say"):
-        with tempfile.NamedTemporaryFile(suffix=".aiff", delete=False) as tf:
-            tmp_aiff = tf.name
+        speak, suffix = ["say", "-v", "Tingting" if zh else "Samantha", "-o"], ".aiff"
+    elif shutil.which("espeak-ng"):
+        speak, suffix = ["espeak-ng", "-v", "cmn" if zh else "en-us", "-w"], ".wav"
+
+    if speak:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
+            tmp_raw = tf.name
         try:
-            voice_arg = ["-v", "Tingting"] if lang.startswith("zh") else ["-v", "Samantha"]
-            subprocess.run(["say", *voice_arg, "-o", tmp_aiff, text], check=True)
+            subprocess.run([*speak, tmp_raw, text], check=True)
             subprocess.run([
-                "ffmpeg", "-y", "-i", tmp_aiff, "-ar", "48000", "-ac", "2", out_wav
+                "ffmpeg", "-y", "-i", tmp_raw, "-ar", "48000", "-ac", "2", out_wav
             ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             dur = probe_duration(out_wav)
         finally:
-            if os.path.exists(tmp_aiff):
-                os.unlink(tmp_aiff)
+            if os.path.exists(tmp_raw):
+                os.unlink(tmp_raw)
     else:
         # Pure deterministic silent timing track (155 WPM)
         word_count = max(4, len(text.split()))

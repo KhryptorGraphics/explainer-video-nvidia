@@ -17,7 +17,8 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { renderExplainer } from "../render/render-video.mjs";
+import { renderExplainer, videoEncoderArgs } from "../render/render-video.mjs";
+import { resolvePythonBin } from "../render/server.mjs";
 import { launchHeadlessBrowser } from "../render/browser.mjs";
 import { encodePayloadBase64Url } from "../repo-ingest.mjs";
 
@@ -77,15 +78,18 @@ async function captureCleanClips(clipDir) {
           const out = path.join(clipDir, `${sp.key}.mp4`);
           if (fs.existsSync(out)) return;
           console.log(`  • Capturing clean 16:9 3D shot: ${sp.key}`);
+          // Renamed only on success: a failed render leaves a truncated file that a retry would reuse.
+          const part = path.join(clipDir, `${sp.key}.part.mp4`);
           await renderExplainer({
             target: sp.target,
             aspect: "16:9",
             fps: 30,
             startTime: sp.start,
             duration: sp.dur,
-            outMp4: out,
+            outMp4: part,
             browserInstance: browser,
           });
+          fs.renameSync(part, out);
         })
       );
     }
@@ -109,6 +113,7 @@ from synth_audio import SR, synth_sfx, write_wav_stereo
 
 CLIP_DIR = ${JSON.stringify(clipDir)}
 OUT_16 = ${JSON.stringify(out16)}
+ENCODER_ARGS = ${JSON.stringify(videoEncoderArgs("medium"))}
 
 DUR = 24.0
 FPS = 30
@@ -116,8 +121,28 @@ TOTAL_FRAMES = int(DUR * FPS)  # 720 frames (24.0s)
 BEAT = 60.0 / 128.0            # 0.46875s per beat @ 128 BPM
 FINALE_SEC = 38 * BEAT         # 17.8125s -> 24.00s (6.19s luxurious 3D Finale!)
 
+# macOS faces first; elsewhere the Windows fonts (native or through WSL), then Linux substitutes.
+def font_path(*paths):
+    for p in paths:
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError("Trailer font not found, tried: " + ", ".join(paths))
+
+def windows(name):
+    return ["C:/Windows/Fonts/" + name, "/mnt/c/Windows/Fonts/" + name]
+
+MAC = "/System/Library/Fonts/"
+LIBERATION = "/usr/share/fonts/truetype/liberation/"
+DEJAVU = "/usr/share/fonts/truetype/dejavu/"
+SANS = font_path(MAC + "SFNS.ttf", *windows("segoeuib.ttf"), LIBERATION + "LiberationSans-Bold.ttf", DEJAVU + "DejaVuSans-Bold.ttf")
+SERIF_ITALIC = font_path(MAC + "Supplemental/Georgia Italic.ttf", *windows("georgiai.ttf"), LIBERATION + "LiberationSerif-Italic.ttf")
+SERIF_BOLD_ITALIC = font_path(MAC + "Supplemental/Georgia Bold Italic.ttf", *windows("georgiaz.ttf"), LIBERATION + "LiberationSerif-BoldItalic.ttf")
+ARIAL = font_path(MAC + "Supplemental/Arial.ttf", *windows("arial.ttf"), LIBERATION + "LiberationSans-Regular.ttf")
+ARIAL_BOLD = font_path(MAC + "Supplemental/Arial Bold.ttf", *windows("arialbd.ttf"), LIBERATION + "LiberationSans-Bold.ttf")
+MONO = font_path(MAC + "SFNSMono.ttf", *windows("consola.ttf"), LIBERATION + "LiberationMono-Regular.ttf", DEJAVU + "DejaVuSansMono.ttf")
+
 def load_sf(size, weight=800):
-    f = ImageFont.truetype("/System/Library/Fonts/SFNS.ttf", size)
+    f = ImageFont.truetype(SANS, size)
     try:
         f.set_variation_by_axes([100, min(96, max(17, size)), 400, weight])
     except Exception:
@@ -125,15 +150,13 @@ def load_sf(size, weight=800):
     return f
 
 def load_serif_italic(size, bold=False):
-    p = "/System/Library/Fonts/Supplemental/Georgia Bold Italic.ttf" if bold else "/System/Library/Fonts/Supplemental/Georgia Italic.ttf"
-    return ImageFont.truetype(p, size)
+    return ImageFont.truetype(SERIF_BOLD_ITALIC if bold else SERIF_ITALIC, size)
 
 def load_arial(size, bold=False):
-    p = "/System/Library/Fonts/Supplemental/Arial Bold.ttf" if bold else "/System/Library/Fonts/Supplemental/Arial.ttf"
-    return ImageFont.truetype(p, size)
+    return ImageFont.truetype(ARIAL_BOLD if bold else ARIAL, size)
 
 def load_mono(size):
-    return ImageFont.truetype("/System/Library/Fonts/SFNSMono.ttf", size)
+    return ImageFont.truetype(MONO, size)
 
 # ---------------------------------------------------------------------------
 # 1. Audio Score: 60Hz Hum -> Paper Rip -> 128 BPM Sizzle -> Arpeggiated Cmaj9 Keynote Finale!
@@ -523,7 +546,7 @@ def render_16x9(audio_wav):
         "ffmpeg", "-y",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080", "-r", str(FPS), "-i", "-",
         "-i", audio_wav,
-        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+        *ENCODER_ARGS, "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
         OUT_16
     ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -631,7 +654,7 @@ print("  ✓ 24.0s 16:9 'The Last Boring Explainer' Master Trailer built success
 `;
 
   fs.writeFileSync(pyScript, pyCode, "utf-8");
-  execFileSync("python3", [pyScript], { stdio: "inherit" });
+  execFileSync(resolvePythonBin({ imaging: true }), [pyScript], { stdio: "inherit" });
 }
 
 async function main() {
