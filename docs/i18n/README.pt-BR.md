@@ -20,7 +20,7 @@ De Vox, Kurzgesagt e Fern a 3Blue1Brown, LEMMiNO e Branch Education, explore **1
 
 [Início Rápido](#quick-start) · [Guia no X](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Estilos](#styles) · [FAQ](#faq) · [Comunidade](#community)
 
-**Este fork adiciona renderização em GPU NVIDIA e suporte a Linux/WSL2** · [Como configurar](#nvidia-linux)
+**Este fork adiciona renderização em GPU NVIDIA no WSL2 e suporte a Linux para o trailer de lançamento, miniaturas JPEG e voz offline** · [Como configurar](#nvidia-linux)
 
 [**▶ Assistir com som & testar 100+ estilos ao vivo ↗**](https://doorlessai.github.io/explainer-video/?lang=pt-BR)
 
@@ -236,7 +236,7 @@ npm run serve                         # gallery: http://127.0.0.1:4173/docs/inde
 
 O 3D (WebGL) e a codificação de vídeo (NVENC) rodam na GPU. O canvas 2D é composto na CPU, porque o compositor de GPU do Chrome trava nesse driver. Uma página travada é repetida em um novo navegador e, se nenhuma GPU NVIDIA for encontrada, a renderização para com um erro em vez de recorrer ao software (`EXPLAINER_REQUIRE_GPU`).
 
-As configurações de GPU são as `variables` em [`environment.yml`](../../environment.yml). Sem uma GPU NVIDIA no WSL2, apague antes de criar o ambiente o bloco abaixo do comentário `renders on the NVIDIA GPU`; a renderização passa a usar a CPU. A renderização por GPU no Linux nativo não foi testada. O trailer de lançamento (`npm run trailer`) e a exportação de miniaturas em JPEG também funcionam no Linux.
+As configurações de GPU são as `variables` em [`environment.yml`](../../environment.yml). Sem uma GPU NVIDIA no WSL2, apague antes de criar o ambiente tudo o que vem abaixo do comentário `renders on the NVIDIA GPU`; a renderização passa a usar a CPU. A renderização por GPU no Linux nativo não foi testada. O trailer de lançamento (`npm run trailer`) e a exportação de miniaturas em JPEG também funcionam no Linux.
 
 ---
 

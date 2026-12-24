@@ -20,7 +20,7 @@ Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education 등의 스타일�
 
 [빠른 시작](#quick-start) · [X 가이드](https://x.com/AveryRunsAI/status/2129862667384897708) · [132가지 스타일](#styles) · [FAQ](#faq) · [커뮤니티](#community)
 
-**이 포크는 NVIDIA GPU 렌더링과 Linux/WSL2 지원을 추가합니다** · [설정 방법](#nvidia-linux)
+**이 포크는 WSL2에서의 NVIDIA GPU 렌더링과 런치 트레일러·썸네일 JPEG·오프라인 음성의 Linux 지원을 추가합니다** · [설정 방법](#nvidia-linux)
 
 [**▶ 사운드 켜고 시청 & 100+ 스타일 라이브 체험 ↗**](https://doorlessai.github.io/explainer-video/?lang=ko)
 
@@ -236,7 +236,7 @@ npm run serve                         # gallery: http://127.0.0.1:4173/docs/inde
 
 3D(WebGL)와 영상 인코딩(NVENC)은 GPU에서 실행됩니다. 이 드라이버에서는 Chrome의 GPU 컴포지터가 멈추기 때문에 2D canvas 합성은 CPU에서 처리합니다. 멈춘 페이지는 새 브라우저에서 자동으로 재시도하며, NVIDIA GPU를 찾지 못하면 소프트웨어 렌더링으로 넘어가지 않고 오류로 중단합니다(`EXPLAINER_REQUIRE_GPU`).
 
-GPU 설정은 [`environment.yml`](../../environment.yml)의 `variables`입니다. NVIDIA GPU가 있는 WSL2가 아니라면 환경을 만들기 전에 `renders on the NVIDIA GPU` 주석 아래 블록을 삭제하세요. 그러면 CPU로 렌더링합니다. 네이티브 Linux에서의 GPU 렌더링은 테스트하지 않았습니다. 런치 트레일러(`npm run trailer`)와 썸네일 JPEG 내보내기도 Linux에서 동작합니다.
+GPU 설정은 [`environment.yml`](../../environment.yml)의 `variables`입니다. NVIDIA GPU가 있는 WSL2가 아니라면 환경을 만들기 전에 `renders on the NVIDIA GPU` 주석 아래의 모든 줄을 삭제하세요. 그러면 CPU로 렌더링합니다. 네이티브 Linux에서의 GPU 렌더링은 테스트하지 않았습니다. 런치 트레일러(`npm run trailer`)와 썸네일 JPEG 내보내기도 Linux에서 동작합니다.
 
 ---
 

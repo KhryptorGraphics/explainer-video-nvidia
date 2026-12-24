@@ -20,7 +20,7 @@
 
 [Quick Start](#quick-start) · [X Guide](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Styles](#styles) · [FAQ](#faq) · [Community](#community)
 
-**This fork adds NVIDIA GPU rendering and Linux/WSL2 support** · [Setup](#nvidia-linux)
+**This fork adds NVIDIA GPU rendering under WSL2, plus Linux support for the launch trailer, thumbnail JPEGs and offline voice** · [Setup](#nvidia-linux)
 
 [**▶ Watch with Sound & Try 100+ Styles Live ↗**](https://doorlessai.github.io/explainer-video/)
 
@@ -236,7 +236,7 @@ npm run serve                         # gallery: http://127.0.0.1:4173/docs/inde
 
 3D (WebGL) and video encoding (NVENC) run on the GPU. 2D canvas is composited on the CPU, because Chrome's GPU compositor hangs on this driver. A stalled page is retried in a new browser, and if no NVIDIA GPU is found the render stops with an error instead of falling back to software (`EXPLAINER_REQUIRE_GPU`).
 
-The GPU settings are the `variables` in [`environment.yml`](environment.yml). Without an NVIDIA GPU under WSL2, delete the block below the `renders on the NVIDIA GPU` comment before creating the environment; rendering then runs on the CPU. GPU rendering on native Linux is untested. The launch trailer (`npm run trailer`) and thumbnail JPEG export work on Linux too.
+The GPU settings are the `variables` in [`environment.yml`](environment.yml). Without an NVIDIA GPU under WSL2, delete everything below the `renders on the NVIDIA GPU` comment before creating the environment; rendering then runs on the CPU. GPU rendering on native Linux is untested. The launch trailer (`npm run trailer`) and thumbnail JPEG export work on Linux too.
 
 ---
 

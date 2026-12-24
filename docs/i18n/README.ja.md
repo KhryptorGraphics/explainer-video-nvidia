@@ -20,7 +20,7 @@ Vox、Kurzgesagt、Fern、3Blue1Brown、LEMMiNO、Branch Education などのス�
 
 [クイックスタート](#quick-start) · [Xのガイド](https://x.com/AveryRunsAI/status/2129862667384897708) · [全132スタイル](#styles) · [FAQ](#faq) · [コミュニティ](#community)
 
-**このフォークは NVIDIA GPU レンダリングと Linux/WSL2 対応を追加しています** · [セットアップ](#nvidia-linux)
+**このフォークは WSL2 での NVIDIA GPU レンダリングと、ローンチトレーラー・サムネイル JPEG 出力・オフライン音声の Linux 対応を追加しています** · [セットアップ](#nvidia-linux)
 
 [**▶ 音声付きで視聴 & 100+ スタイルをライブ体験 ↗**](https://doorlessai.github.io/explainer-video/?lang=ja)
 
@@ -236,7 +236,7 @@ npm run serve                         # gallery: http://127.0.0.1:4173/docs/inde
 
 3D（WebGL）と動画エンコード（NVENC）は GPU で実行されます。このドライバでは Chrome の GPU コンポジタがハングするため、2D canvas の合成は CPU で行います。停止したページは新しいブラウザで自動的に再試行されます。NVIDIA GPU が見つからない場合はソフトウェア描画に切り替えず、エラーで終了します（`EXPLAINER_REQUIRE_GPU`）。
 
-GPU 設定は [`environment.yml`](../../environment.yml) の `variables` です。NVIDIA GPU のある WSL2 でない場合は、環境を作成する前に `renders on the NVIDIA GPU` コメント以下のブロックを削除してください。レンダリングは CPU で実行されます。ネイティブ Linux での GPU レンダリングは未検証です。ローンチトレーラー（`npm run trailer`）とサムネイルの JPEG 出力も Linux で動作します。
+GPU 設定は [`environment.yml`](../../environment.yml) の `variables` です。NVIDIA GPU のある WSL2 でない場合は、環境を作成する前に `renders on the NVIDIA GPU` コメントより下の行をすべて削除してください。レンダリングは CPU で実行されます。ネイティブ Linux での GPU レンダリングは未検証です。ローンチトレーラー（`npm run trailer`）とサムネイルの JPEG 出力も Linux で動作します。
 
 ---
 

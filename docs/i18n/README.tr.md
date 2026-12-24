@@ -20,7 +20,7 @@ Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO ve Branch Education gibi kanallardan
 
 [Hızlı Başlangıç](#quick-start) · [X’te Rehber](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Stil](#styles) · [SSS](#faq) · [Topluluk](#community)
 
-**Bu fork, NVIDIA GPU ile render ve Linux/WSL2 desteği ekler** · [Kurulum](#nvidia-linux)
+**Bu fork, WSL2'de NVIDIA GPU ile render ekler; tanıtım fragmanı, küçük resim JPEG'leri ve çevrimdışı ses Linux'ta da çalışır** · [Kurulum](#nvidia-linux)
 
 [**▶ Sesli izle & 100+ stili canlı dene ↗**](https://doorlessai.github.io/explainer-video/?lang=tr)
 
@@ -236,7 +236,7 @@ npm run serve                         # gallery: http://127.0.0.1:4173/docs/inde
 
 3D (WebGL) ve video kodlama (NVENC) GPU'da çalışır. Chrome'un GPU birleştiricisi bu sürücüde takıldığı için 2D canvas birleştirme CPU'da yapılır. Takılan bir sayfa yeni bir tarayıcıda yeniden denenir; NVIDIA GPU bulunamazsa render, yazılıma geçmek yerine hata vererek durur (`EXPLAINER_REQUIRE_GPU`).
 
-GPU ayarları [`environment.yml`](../../environment.yml) içindeki `variables` bölümüdür. NVIDIA GPU'lu bir WSL2 kullanmıyorsanız, ortamı oluşturmadan önce `renders on the NVIDIA GPU` yorumunun altındaki bloğu silin; render bu durumda CPU'da yapılır. Yerel Linux'ta GPU ile render test edilmemiştir. Tanıtım fragmanı (`npm run trailer`) ve küçük resim JPEG dışa aktarımı Linux'ta da çalışır.
+GPU ayarları [`environment.yml`](../../environment.yml) içindeki `variables` bölümüdür. NVIDIA GPU'lu bir WSL2 kullanmıyorsanız, ortamı oluşturmadan önce `renders on the NVIDIA GPU` yorumunun altındaki tüm satırları silin; render bu durumda CPU'da yapılır. Yerel Linux'ta GPU ile render test edilmemiştir. Tanıtım fragmanı (`npm run trailer`) ve küçük resim JPEG dışa aktarımı Linux'ta da çalışır.
 
 ---
 

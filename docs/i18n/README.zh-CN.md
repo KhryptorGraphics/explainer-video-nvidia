@@ -20,7 +20,7 @@
 
 [快速上手](#quick-start) · [X 教程](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 款风格](#styles) · [常见问题](#faq) · [社区](#community)
 
-**本分支新增 NVIDIA GPU 渲染与 Linux/WSL2 支持** · [配置方法](#nvidia-linux)
+**本分支新增 WSL2 下的 NVIDIA GPU 渲染，并让发布预告片、缩略图 JPEG 导出和离线语音支持 Linux** · [配置方法](#nvidia-linux)
 
 [**▶ 开启声音看完整宣传片 & 在线试玩 100+ 款画风 ↗**](https://doorlessai.github.io/explainer-video/?lang=zh-CN)
 
@@ -236,7 +236,7 @@ npm run serve                         # gallery: http://127.0.0.1:4173/docs/inde
 
 3D（WebGL）与视频编码（NVENC）在 GPU 上运行；由于 Chrome 的 GPU 合成器在该驱动上会卡死，2D canvas 合成改由 CPU 完成。卡住的页面会在新的浏览器中自动重试；若未检测到 NVIDIA GPU，渲染会直接报错（`EXPLAINER_REQUIRE_GPU`），而不会静默回退到软件渲染。
 
-GPU 设置即 [`environment.yml`](../../environment.yml) 中的 `variables`。若不是在带 NVIDIA GPU 的 WSL2 上使用，请在创建环境前删除 `renders on the NVIDIA GPU` 注释下方的整段配置，渲染将改在 CPU 上进行。原生 Linux 上的 GPU 渲染尚未测试。发布预告片（`npm run trailer`）和缩略图 JPEG 导出在 Linux 上同样可用。
+GPU 设置即 [`environment.yml`](../../environment.yml) 中的 `variables`。若不是在带 NVIDIA GPU 的 WSL2 上使用，请在创建环境前删除 `renders on the NVIDIA GPU` 注释下方的全部内容，渲染将改在 CPU 上进行。原生 Linux 上的 GPU 渲染尚未测试。发布预告片（`npm run trailer`）和缩略图 JPEG 导出在 Linux 上同样可用。
 
 ---
 

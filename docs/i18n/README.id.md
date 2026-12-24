@@ -20,7 +20,7 @@ Pilih gaya Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education, dan la
 
 [Panduan Cepat](#quick-start) · [Panduan di X](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Gaya](#styles) · [FAQ](#faq) · [Komunitas](#community)
 
-**Fork ini menambahkan render GPU NVIDIA serta dukungan Linux/WSL2** · [Cara pemasangan](#nvidia-linux)
+**Fork ini menambahkan render GPU NVIDIA di WSL2, serta dukungan Linux untuk trailer peluncuran, JPEG thumbnail, dan suara offline** · [Cara pemasangan](#nvidia-linux)
 
 [**▶ Tonton dengan suara & coba 100+ gaya langsung ↗**](https://doorlessai.github.io/explainer-video/?lang=id)
 
@@ -236,7 +236,7 @@ npm run serve                         # gallery: http://127.0.0.1:4173/docs/inde
 
 3D (WebGL) dan pengodean video (NVENC) berjalan di GPU. Canvas 2D dikomposisi di CPU karena compositor GPU Chrome macet pada driver ini. Halaman yang macet dicoba ulang di browser baru, dan jika GPU NVIDIA tidak ditemukan, render berhenti dengan galat alih-alih beralih ke perangkat lunak (`EXPLAINER_REQUIRE_GPU`).
 
-Pengaturan GPU ada pada `variables` di [`environment.yml`](../../environment.yml). Tanpa GPU NVIDIA di WSL2, hapus blok di bawah komentar `renders on the NVIDIA GPU` sebelum membuat environment; render lalu berjalan di CPU. Render GPU di Linux native belum diuji. Trailer peluncuran (`npm run trailer`) dan ekspor JPEG thumbnail juga berfungsi di Linux.
+Pengaturan GPU ada pada `variables` di [`environment.yml`](../../environment.yml). Tanpa GPU NVIDIA di WSL2, hapus semua baris di bawah komentar `renders on the NVIDIA GPU` sebelum membuat environment; render lalu berjalan di CPU. Render GPU di Linux native belum diuji. Trailer peluncuran (`npm run trailer`) dan ekspor JPEG thumbnail juga berfungsi di Linux.
 
 ---
 
