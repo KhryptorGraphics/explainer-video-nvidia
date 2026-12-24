@@ -20,6 +20,8 @@
 
 [快速上手](#quick-start) · [X 教程](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 款风格](#styles) · [常见问题](#faq) · [社区](#community)
 
+**本分支新增 NVIDIA GPU 渲染与 Linux/WSL2 支持** · [配置方法](#nvidia-linux)
+
 [**▶ 开启声音看完整宣传片 & 在线试玩 100+ 款画风 ↗**](https://doorlessai.github.io/explainer-video/?lang=zh-CN)
 
 <br/>
@@ -212,6 +214,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ```
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+## NVIDIA GPU 渲染与 Linux 配置
+
+本分支基于 [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video)，可在 NVIDIA GPU 上渲染，并支持 Linux（包括 Windows 上的 WSL2）。已在 Ubuntu 26.04（WSL2）与 RTX 5080 笔记本 GPU 上测试。
+
+需要：Windows 端的 NVIDIA 驱动（WSL2 会直通 GPU）、Mesa 的 D3D12 驱动（`libgl1-mesa-dri`、`libegl-mesa0`）、Google Chrome 或 Chromium，以及 [conda](https://docs.conda.io/)：
+
+```bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+```
+
+3D（WebGL）与视频编码（NVENC）在 GPU 上运行；由于 Chrome 的 GPU 合成器在该驱动上会卡死，2D canvas 合成改由 CPU 完成。卡住的页面会在新的浏览器中自动重试；若未检测到 NVIDIA GPU，渲染会直接报错（`EXPLAINER_REQUIRE_GPU`），而不会静默回退到软件渲染。
+
+GPU 设置即 [`environment.yml`](../../environment.yml) 中的 `variables`。若不是在带 NVIDIA GPU 的 WSL2 上使用，请在创建环境前删除 `renders on the NVIDIA GPU` 注释下方的整段配置，渲染将改在 CPU 上进行。原生 Linux 上的 GPU 渲染尚未测试。发布预告片（`npm run trailer`）和缩略图 JPEG 导出在 Linux 上同样可用。
 
 ---
 

@@ -20,6 +20,8 @@ Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO ve Branch Education gibi kanallardan
 
 [Hızlı Başlangıç](#quick-start) · [X’te Rehber](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Stil](#styles) · [SSS](#faq) · [Topluluk](#community)
 
+**Bu fork, NVIDIA GPU ile render ve Linux/WSL2 desteği ekler** · [Kurulum](#nvidia-linux)
+
 [**▶ Sesli izle & 100+ stili canlı dene ↗**](https://doorlessai.github.io/explainer-video/?lang=tr)
 
 <br/>
@@ -212,6 +214,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ```
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+## NVIDIA GPU ile render ve Linux kurulumu
+
+[doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) projesinin bu fork'u NVIDIA GPU üzerinde render alır ve Windows'ta WSL2 dahil Linux'ta çalışır. Ubuntu 26.04 (WSL2) ve RTX 5080 Laptop GPU ile test edilmiştir.
+
+Gerekenler: Windows'ta NVIDIA sürücüsü (WSL2 GPU'yu aktarır), Mesa'nın D3D12 sürücüsü (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome veya Chromium ve [conda](https://docs.conda.io/):
+
+```bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+```
+
+3D (WebGL) ve video kodlama (NVENC) GPU'da çalışır. Chrome'un GPU birleştiricisi bu sürücüde takıldığı için 2D canvas birleştirme CPU'da yapılır. Takılan bir sayfa yeni bir tarayıcıda yeniden denenir; NVIDIA GPU bulunamazsa render, yazılıma geçmek yerine hata vererek durur (`EXPLAINER_REQUIRE_GPU`).
+
+GPU ayarları [`environment.yml`](../../environment.yml) içindeki `variables` bölümüdür. NVIDIA GPU'lu bir WSL2 kullanmıyorsanız, ortamı oluşturmadan önce `renders on the NVIDIA GPU` yorumunun altındaki bloğu silin; render bu durumda CPU'da yapılır. Yerel Linux'ta GPU ile render test edilmemiştir. Tanıtım fragmanı (`npm run trailer`) ve küçük resim JPEG dışa aktarımı Linux'ta da çalışır.
 
 ---
 

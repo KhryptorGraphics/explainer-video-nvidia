@@ -20,6 +20,8 @@ Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education 등의 스타일�
 
 [빠른 시작](#quick-start) · [X 가이드](https://x.com/AveryRunsAI/status/2129862667384897708) · [132가지 스타일](#styles) · [FAQ](#faq) · [커뮤니티](#community)
 
+**이 포크는 NVIDIA GPU 렌더링과 Linux/WSL2 지원을 추가합니다** · [설정 방법](#nvidia-linux)
+
 [**▶ 사운드 켜고 시청 & 100+ 스타일 라이브 체험 ↗**](https://doorlessai.github.io/explainer-video/?lang=ko)
 
 <br/>
@@ -212,6 +214,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ```
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+## NVIDIA GPU 렌더링과 Linux 설정
+
+[doorlessai/explainer-video](https://github.com/doorlessai/explainer-video)의 이 포크는 NVIDIA GPU로 렌더링하며 Linux(Windows의 WSL2 포함)에서 실행됩니다. Ubuntu 26.04(WSL2)와 RTX 5080 Laptop GPU에서 테스트했습니다.
+
+필요한 것: Windows의 NVIDIA 드라이버(WSL2가 GPU를 전달), Mesa의 D3D12 드라이버(`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome 또는 Chromium, [conda](https://docs.conda.io/).
+
+```bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+```
+
+3D(WebGL)와 영상 인코딩(NVENC)은 GPU에서 실행됩니다. 이 드라이버에서는 Chrome의 GPU 컴포지터가 멈추기 때문에 2D canvas 합성은 CPU에서 처리합니다. 멈춘 페이지는 새 브라우저에서 자동으로 재시도하며, NVIDIA GPU를 찾지 못하면 소프트웨어 렌더링으로 넘어가지 않고 오류로 중단합니다(`EXPLAINER_REQUIRE_GPU`).
+
+GPU 설정은 [`environment.yml`](../../environment.yml)의 `variables`입니다. NVIDIA GPU가 있는 WSL2가 아니라면 환경을 만들기 전에 `renders on the NVIDIA GPU` 주석 아래 블록을 삭제하세요. 그러면 CPU로 렌더링합니다. 네이티브 Linux에서의 GPU 렌더링은 테스트하지 않았습니다. 런치 트레일러(`npm run trailer`)와 썸네일 JPEG 내보내기도 Linux에서 동작합니다.
 
 ---
 

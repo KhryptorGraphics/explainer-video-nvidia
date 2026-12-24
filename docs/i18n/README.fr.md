@@ -20,6 +20,8 @@ De Vox, Kurzgesagt et Fern à 3Blue1Brown, LEMMiNO et Branch Education, explorez
 
 [Démarrage rapide](#quick-start) · [Guide sur X](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Styles](#styles) · [FAQ](#faq) · [Communauté](#community)
 
+**Ce fork ajoute le rendu sur GPU NVIDIA et la prise en charge de Linux/WSL2** · [Installation](#nvidia-linux)
+
 [**▶ Voir avec le son & tester 100+ styles en direct ↗**](https://doorlessai.github.io/explainer-video/?lang=fr)
 
 <br/>
@@ -212,6 +214,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ```
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+## Rendu GPU NVIDIA et installation sous Linux
+
+Ce fork de [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) effectue le rendu sur un GPU NVIDIA et fonctionne sous Linux, y compris sous Windows via WSL2. Testé sur Ubuntu 26.04 (WSL2) avec un GPU RTX 5080 Laptop.
+
+Prérequis : le pilote NVIDIA sous Windows (WSL2 transmet le GPU), le pilote D3D12 de Mesa (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome ou Chromium, et [conda](https://docs.conda.io/) :
+
+```bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+```
+
+La 3D (WebGL) et l'encodage vidéo (NVENC) s'exécutent sur le GPU. Le canvas 2D est composé sur le CPU, car le compositeur GPU de Chrome se bloque avec ce pilote. Une page bloquée est relancée dans un nouveau navigateur et, si aucun GPU NVIDIA n'est détecté, le rendu s'arrête avec une erreur au lieu de basculer en logiciel (`EXPLAINER_REQUIRE_GPU`).
+
+Les réglages GPU sont les `variables` de [`environment.yml`](../../environment.yml). Sans GPU NVIDIA sous WSL2, supprimez avant de créer l'environnement le bloc placé sous le commentaire `renders on the NVIDIA GPU` ; le rendu se fait alors sur le CPU. Le rendu GPU sous Linux natif n'a pas été testé. La bande-annonce (`npm run trailer`) et l'export JPEG des miniatures fonctionnent aussi sous Linux.
 
 ---
 

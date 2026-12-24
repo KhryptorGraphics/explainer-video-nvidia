@@ -855,3 +855,83 @@ const SPONSOR_PACKS = {
 for (const [loc, sp] of Object.entries(SPONSOR_PACKS)) {
   if (README_PACKS[loc]) Object.assign(README_PACKS[loc], sp);
 }
+
+// Fork addition: the README note and section on NVIDIA GPU rendering and Linux setup.
+const LINUX_PACKS = {
+  en: {
+    linuxNote: "**This fork adds NVIDIA GPU rendering and Linux/WSL2 support** · [Setup](#nvidia-linux)",
+    linuxHeading: "## NVIDIA GPU rendering and Linux setup",
+    linuxIntro: "This fork of [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) renders on an NVIDIA GPU and runs on Linux, including Windows through WSL2. It is tested on Ubuntu 26.04 (WSL2) with an RTX 5080 Laptop GPU.",
+    linuxNeeds: "You need the NVIDIA driver on Windows (WSL2 passes the GPU through), Mesa's D3D12 driver (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome or Chromium, and [conda](https://docs.conda.io/):",
+    linuxGpu: "3D (WebGL) and video encoding (NVENC) run on the GPU. 2D canvas is composited on the CPU, because Chrome's GPU compositor hangs on this driver. A stalled page is retried in a new browser, and if no NVIDIA GPU is found the render stops with an error instead of falling back to software (`EXPLAINER_REQUIRE_GPU`).",
+    linuxOther: "The GPU settings are the `variables` in [`environment.yml`](environment.yml). Without an NVIDIA GPU under WSL2, delete the block below the `renders on the NVIDIA GPU` comment before creating the environment; rendering then runs on the CPU. GPU rendering on native Linux is untested. The launch trailer (`npm run trailer`) and thumbnail JPEG export work on Linux too.",
+  },
+  "zh-CN": {
+    linuxNote: "**本分支新增 NVIDIA GPU 渲染与 Linux/WSL2 支持** · [配置方法](#nvidia-linux)",
+    linuxHeading: "## NVIDIA GPU 渲染与 Linux 配置",
+    linuxIntro: "本分支基于 [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video)，可在 NVIDIA GPU 上渲染，并支持 Linux（包括 Windows 上的 WSL2）。已在 Ubuntu 26.04（WSL2）与 RTX 5080 笔记本 GPU 上测试。",
+    linuxNeeds: "需要：Windows 端的 NVIDIA 驱动（WSL2 会直通 GPU）、Mesa 的 D3D12 驱动（`libgl1-mesa-dri`、`libegl-mesa0`）、Google Chrome 或 Chromium，以及 [conda](https://docs.conda.io/)：",
+    linuxGpu: "3D（WebGL）与视频编码（NVENC）在 GPU 上运行；由于 Chrome 的 GPU 合成器在该驱动上会卡死，2D canvas 合成改由 CPU 完成。卡住的页面会在新的浏览器中自动重试；若未检测到 NVIDIA GPU，渲染会直接报错（`EXPLAINER_REQUIRE_GPU`），而不会静默回退到软件渲染。",
+    linuxOther: "GPU 设置即 [`environment.yml`](environment.yml) 中的 `variables`。若不是在带 NVIDIA GPU 的 WSL2 上使用，请在创建环境前删除 `renders on the NVIDIA GPU` 注释下方的整段配置，渲染将改在 CPU 上进行。原生 Linux 上的 GPU 渲染尚未测试。发布预告片（`npm run trailer`）和缩略图 JPEG 导出在 Linux 上同样可用。",
+  },
+  ja: {
+    linuxNote: "**このフォークは NVIDIA GPU レンダリングと Linux/WSL2 対応を追加しています** · [セットアップ](#nvidia-linux)",
+    linuxHeading: "## NVIDIA GPU レンダリングと Linux セットアップ",
+    linuxIntro: "[doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) のこのフォークは NVIDIA GPU でレンダリングでき、Linux（Windows の WSL2 を含む）で動作します。Ubuntu 26.04（WSL2）と RTX 5080 Laptop GPU で動作確認しています。",
+    linuxNeeds: "必要なもの：Windows 側の NVIDIA ドライバ（WSL2 が GPU をそのまま渡します）、Mesa の D3D12 ドライバ（`libgl1-mesa-dri`、`libegl-mesa0`）、Google Chrome または Chromium、[conda](https://docs.conda.io/)。",
+    linuxGpu: "3D（WebGL）と動画エンコード（NVENC）は GPU で実行されます。このドライバでは Chrome の GPU コンポジタがハングするため、2D canvas の合成は CPU で行います。停止したページは新しいブラウザで自動的に再試行されます。NVIDIA GPU が見つからない場合はソフトウェア描画に切り替えず、エラーで終了します（`EXPLAINER_REQUIRE_GPU`）。",
+    linuxOther: "GPU 設定は [`environment.yml`](environment.yml) の `variables` です。NVIDIA GPU のある WSL2 でない場合は、環境を作成する前に `renders on the NVIDIA GPU` コメント以下のブロックを削除してください。レンダリングは CPU で実行されます。ネイティブ Linux での GPU レンダリングは未検証です。ローンチトレーラー（`npm run trailer`）とサムネイルの JPEG 出力も Linux で動作します。",
+  },
+  ko: {
+    linuxNote: "**이 포크는 NVIDIA GPU 렌더링과 Linux/WSL2 지원을 추가합니다** · [설정 방법](#nvidia-linux)",
+    linuxHeading: "## NVIDIA GPU 렌더링과 Linux 설정",
+    linuxIntro: "[doorlessai/explainer-video](https://github.com/doorlessai/explainer-video)의 이 포크는 NVIDIA GPU로 렌더링하며 Linux(Windows의 WSL2 포함)에서 실행됩니다. Ubuntu 26.04(WSL2)와 RTX 5080 Laptop GPU에서 테스트했습니다.",
+    linuxNeeds: "필요한 것: Windows의 NVIDIA 드라이버(WSL2가 GPU를 전달), Mesa의 D3D12 드라이버(`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome 또는 Chromium, [conda](https://docs.conda.io/).",
+    linuxGpu: "3D(WebGL)와 영상 인코딩(NVENC)은 GPU에서 실행됩니다. 이 드라이버에서는 Chrome의 GPU 컴포지터가 멈추기 때문에 2D canvas 합성은 CPU에서 처리합니다. 멈춘 페이지는 새 브라우저에서 자동으로 재시도하며, NVIDIA GPU를 찾지 못하면 소프트웨어 렌더링으로 넘어가지 않고 오류로 중단합니다(`EXPLAINER_REQUIRE_GPU`).",
+    linuxOther: "GPU 설정은 [`environment.yml`](environment.yml)의 `variables`입니다. NVIDIA GPU가 있는 WSL2가 아니라면 환경을 만들기 전에 `renders on the NVIDIA GPU` 주석 아래 블록을 삭제하세요. 그러면 CPU로 렌더링합니다. 네이티브 Linux에서의 GPU 렌더링은 테스트하지 않았습니다. 런치 트레일러(`npm run trailer`)와 썸네일 JPEG 내보내기도 Linux에서 동작합니다.",
+  },
+  fr: {
+    linuxNote: "**Ce fork ajoute le rendu sur GPU NVIDIA et la prise en charge de Linux/WSL2** · [Installation](#nvidia-linux)",
+    linuxHeading: "## Rendu GPU NVIDIA et installation sous Linux",
+    linuxIntro: "Ce fork de [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) effectue le rendu sur un GPU NVIDIA et fonctionne sous Linux, y compris sous Windows via WSL2. Testé sur Ubuntu 26.04 (WSL2) avec un GPU RTX 5080 Laptop.",
+    linuxNeeds: "Prérequis : le pilote NVIDIA sous Windows (WSL2 transmet le GPU), le pilote D3D12 de Mesa (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome ou Chromium, et [conda](https://docs.conda.io/) :",
+    linuxGpu: "La 3D (WebGL) et l'encodage vidéo (NVENC) s'exécutent sur le GPU. Le canvas 2D est composé sur le CPU, car le compositeur GPU de Chrome se bloque avec ce pilote. Une page bloquée est relancée dans un nouveau navigateur et, si aucun GPU NVIDIA n'est détecté, le rendu s'arrête avec une erreur au lieu de basculer en logiciel (`EXPLAINER_REQUIRE_GPU`).",
+    linuxOther: "Les réglages GPU sont les `variables` de [`environment.yml`](environment.yml). Sans GPU NVIDIA sous WSL2, supprimez avant de créer l'environnement le bloc placé sous le commentaire `renders on the NVIDIA GPU` ; le rendu se fait alors sur le CPU. Le rendu GPU sous Linux natif n'a pas été testé. La bande-annonce (`npm run trailer`) et l'export JPEG des miniatures fonctionnent aussi sous Linux.",
+  },
+  "pt-BR": {
+    linuxNote: "**Este fork adiciona renderização em GPU NVIDIA e suporte a Linux/WSL2** · [Como configurar](#nvidia-linux)",
+    linuxHeading: "## Renderização em GPU NVIDIA e configuração no Linux",
+    linuxIntro: "Este fork de [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) renderiza em uma GPU NVIDIA e roda no Linux, inclusive no Windows via WSL2. Testado no Ubuntu 26.04 (WSL2) com uma GPU RTX 5080 Laptop.",
+    linuxNeeds: "Você precisa do driver NVIDIA no Windows (o WSL2 repassa a GPU), do driver D3D12 do Mesa (`libgl1-mesa-dri`, `libegl-mesa0`), do Google Chrome ou Chromium e do [conda](https://docs.conda.io/):",
+    linuxGpu: "O 3D (WebGL) e a codificação de vídeo (NVENC) rodam na GPU. O canvas 2D é composto na CPU, porque o compositor de GPU do Chrome trava nesse driver. Uma página travada é repetida em um novo navegador e, se nenhuma GPU NVIDIA for encontrada, a renderização para com um erro em vez de recorrer ao software (`EXPLAINER_REQUIRE_GPU`).",
+    linuxOther: "As configurações de GPU são as `variables` em [`environment.yml`](environment.yml). Sem uma GPU NVIDIA no WSL2, apague antes de criar o ambiente o bloco abaixo do comentário `renders on the NVIDIA GPU`; a renderização passa a usar a CPU. A renderização por GPU no Linux nativo não foi testada. O trailer de lançamento (`npm run trailer`) e a exportação de miniaturas em JPEG também funcionam no Linux.",
+  },
+  tr: {
+    linuxNote: "**Bu fork, NVIDIA GPU ile render ve Linux/WSL2 desteği ekler** · [Kurulum](#nvidia-linux)",
+    linuxHeading: "## NVIDIA GPU ile render ve Linux kurulumu",
+    linuxIntro: "[doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) projesinin bu fork'u NVIDIA GPU üzerinde render alır ve Windows'ta WSL2 dahil Linux'ta çalışır. Ubuntu 26.04 (WSL2) ve RTX 5080 Laptop GPU ile test edilmiştir.",
+    linuxNeeds: "Gerekenler: Windows'ta NVIDIA sürücüsü (WSL2 GPU'yu aktarır), Mesa'nın D3D12 sürücüsü (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome veya Chromium ve [conda](https://docs.conda.io/):",
+    linuxGpu: "3D (WebGL) ve video kodlama (NVENC) GPU'da çalışır. Chrome'un GPU birleştiricisi bu sürücüde takıldığı için 2D canvas birleştirme CPU'da yapılır. Takılan bir sayfa yeni bir tarayıcıda yeniden denenir; NVIDIA GPU bulunamazsa render, yazılıma geçmek yerine hata vererek durur (`EXPLAINER_REQUIRE_GPU`).",
+    linuxOther: "GPU ayarları [`environment.yml`](environment.yml) içindeki `variables` bölümüdür. NVIDIA GPU'lu bir WSL2 kullanmıyorsanız, ortamı oluşturmadan önce `renders on the NVIDIA GPU` yorumunun altındaki bloğu silin; render bu durumda CPU'da yapılır. Yerel Linux'ta GPU ile render test edilmemiştir. Tanıtım fragmanı (`npm run trailer`) ve küçük resim JPEG dışa aktarımı Linux'ta da çalışır.",
+  },
+  id: {
+    linuxNote: "**Fork ini menambahkan render GPU NVIDIA serta dukungan Linux/WSL2** · [Cara pemasangan](#nvidia-linux)",
+    linuxHeading: "## Render GPU NVIDIA dan penyiapan di Linux",
+    linuxIntro: "Fork [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) ini melakukan render pada GPU NVIDIA dan berjalan di Linux, termasuk di Windows lewat WSL2. Telah diuji pada Ubuntu 26.04 (WSL2) dengan GPU RTX 5080 Laptop.",
+    linuxNeeds: "Yang dibutuhkan: driver NVIDIA di Windows (WSL2 meneruskan GPU), driver D3D12 Mesa (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome atau Chromium, dan [conda](https://docs.conda.io/):",
+    linuxGpu: "3D (WebGL) dan pengodean video (NVENC) berjalan di GPU. Canvas 2D dikomposisi di CPU karena compositor GPU Chrome macet pada driver ini. Halaman yang macet dicoba ulang di browser baru, dan jika GPU NVIDIA tidak ditemukan, render berhenti dengan galat alih-alih beralih ke perangkat lunak (`EXPLAINER_REQUIRE_GPU`).",
+    linuxOther: "Pengaturan GPU ada pada `variables` di [`environment.yml`](environment.yml). Tanpa GPU NVIDIA di WSL2, hapus blok di bawah komentar `renders on the NVIDIA GPU` sebelum membuat environment; render lalu berjalan di CPU. Render GPU di Linux native belum diuji. Trailer peluncuran (`npm run trailer`) dan ekspor JPEG thumbnail juga berfungsi di Linux.",
+  },
+  es: {
+    linuxNote: "**Este fork añade renderizado con GPU NVIDIA y compatibilidad con Linux/WSL2** · [Instalación](#nvidia-linux)",
+    linuxHeading: "## Renderizado con GPU NVIDIA e instalación en Linux",
+    linuxIntro: "Este fork de [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) renderiza en una GPU NVIDIA y funciona en Linux, incluido Windows mediante WSL2. Probado en Ubuntu 26.04 (WSL2) con una GPU RTX 5080 Laptop.",
+    linuxNeeds: "Necesitas el controlador NVIDIA en Windows (WSL2 expone la GPU), el controlador D3D12 de Mesa (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome o Chromium y [conda](https://docs.conda.io/):",
+    linuxGpu: "El 3D (WebGL) y la codificación de vídeo (NVENC) se ejecutan en la GPU. El canvas 2D se compone en la CPU porque el compositor de GPU de Chrome se bloquea con este controlador. Una página bloqueada se reintenta en un navegador nuevo y, si no se detecta una GPU NVIDIA, el renderizado se detiene con un error en lugar de pasar a software (`EXPLAINER_REQUIRE_GPU`).",
+    linuxOther: "Los ajustes de GPU son las `variables` de [`environment.yml`](environment.yml). Sin una GPU NVIDIA en WSL2, borra antes de crear el entorno el bloque bajo el comentario `renders on the NVIDIA GPU`; el renderizado se hace entonces en la CPU. El renderizado por GPU en Linux nativo no se ha probado. El tráiler de lanzamiento (`npm run trailer`) y la exportación JPEG de miniaturas también funcionan en Linux.",
+  },
+};
+
+for (const [loc, pack] of Object.entries(README_PACKS)) {
+  Object.assign(pack, LINUX_PACKS[loc] || LINUX_PACKS.en);
+}

@@ -20,6 +20,8 @@
 
 [Quick Start](#quick-start) · [X Guide](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Styles](#styles) · [FAQ](#faq) · [Community](#community)
 
+**This fork adds NVIDIA GPU rendering and Linux/WSL2 support** · [Setup](#nvidia-linux)
+
 [**▶ Watch with Sound & Try 100+ Styles Live ↗**](https://doorlessai.github.io/explainer-video/)
 
 <br/>
@@ -212,6 +214,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ```
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+## NVIDIA GPU rendering and Linux setup
+
+This fork of [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) renders on an NVIDIA GPU and runs on Linux, including Windows through WSL2. It is tested on Ubuntu 26.04 (WSL2) with an RTX 5080 Laptop GPU.
+
+You need the NVIDIA driver on Windows (WSL2 passes the GPU through), Mesa's D3D12 driver (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome or Chromium, and [conda](https://docs.conda.io/):
+
+```bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+```
+
+3D (WebGL) and video encoding (NVENC) run on the GPU. 2D canvas is composited on the CPU, because Chrome's GPU compositor hangs on this driver. A stalled page is retried in a new browser, and if no NVIDIA GPU is found the render stops with an error instead of falling back to software (`EXPLAINER_REQUIRE_GPU`).
+
+The GPU settings are the `variables` in [`environment.yml`](environment.yml). Without an NVIDIA GPU under WSL2, delete the block below the `renders on the NVIDIA GPU` comment before creating the environment; rendering then runs on the CPU. GPU rendering on native Linux is untested. The launch trailer (`npm run trailer`) and thumbnail JPEG export work on Linux too.
 
 ---
 

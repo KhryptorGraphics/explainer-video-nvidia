@@ -20,6 +20,8 @@ Pilih gaya Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education, dan la
 
 [Panduan Cepat](#quick-start) · [Panduan di X](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Gaya](#styles) · [FAQ](#faq) · [Komunitas](#community)
 
+**Fork ini menambahkan render GPU NVIDIA serta dukungan Linux/WSL2** · [Cara pemasangan](#nvidia-linux)
+
 [**▶ Tonton dengan suara & coba 100+ gaya langsung ↗**](https://doorlessai.github.io/explainer-video/?lang=id)
 
 <br/>
@@ -212,6 +214,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ```
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+## Render GPU NVIDIA dan penyiapan di Linux
+
+Fork [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) ini melakukan render pada GPU NVIDIA dan berjalan di Linux, termasuk di Windows lewat WSL2. Telah diuji pada Ubuntu 26.04 (WSL2) dengan GPU RTX 5080 Laptop.
+
+Yang dibutuhkan: driver NVIDIA di Windows (WSL2 meneruskan GPU), driver D3D12 Mesa (`libgl1-mesa-dri`, `libegl-mesa0`), Google Chrome atau Chromium, dan [conda](https://docs.conda.io/):
+
+```bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+```
+
+3D (WebGL) dan pengodean video (NVENC) berjalan di GPU. Canvas 2D dikomposisi di CPU karena compositor GPU Chrome macet pada driver ini. Halaman yang macet dicoba ulang di browser baru, dan jika GPU NVIDIA tidak ditemukan, render berhenti dengan galat alih-alih beralih ke perangkat lunak (`EXPLAINER_REQUIRE_GPU`).
+
+Pengaturan GPU ada pada `variables` di [`environment.yml`](../../environment.yml). Tanpa GPU NVIDIA di WSL2, hapus blok di bawah komentar `renders on the NVIDIA GPU` sebelum membuat environment; render lalu berjalan di CPU. Render GPU di Linux native belum diuji. Trailer peluncuran (`npm run trailer`) dan ekspor JPEG thumbnail juga berfungsi di Linux.
 
 ---
 

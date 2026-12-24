@@ -20,6 +20,8 @@ Vox、Kurzgesagt、Fern、3Blue1Brown、LEMMiNO、Branch Education などのス�
 
 [クイックスタート](#quick-start) · [Xのガイド](https://x.com/AveryRunsAI/status/2129862667384897708) · [全132スタイル](#styles) · [FAQ](#faq) · [コミュニティ](#community)
 
+**このフォークは NVIDIA GPU レンダリングと Linux/WSL2 対応を追加しています** · [セットアップ](#nvidia-linux)
+
 [**▶ 音声付きで視聴 & 100+ スタイルをライブ体験 ↗**](https://doorlessai.github.io/explainer-video/?lang=ja)
 
 <br/>
@@ -212,6 +214,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ```
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+## NVIDIA GPU レンダリングと Linux セットアップ
+
+[doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) のこのフォークは NVIDIA GPU でレンダリングでき、Linux（Windows の WSL2 を含む）で動作します。Ubuntu 26.04（WSL2）と RTX 5080 Laptop GPU で動作確認しています。
+
+必要なもの：Windows 側の NVIDIA ドライバ（WSL2 が GPU をそのまま渡します）、Mesa の D3D12 ドライバ（`libgl1-mesa-dri`、`libegl-mesa0`）、Google Chrome または Chromium、[conda](https://docs.conda.io/)。
+
+```bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+```
+
+3D（WebGL）と動画エンコード（NVENC）は GPU で実行されます。このドライバでは Chrome の GPU コンポジタがハングするため、2D canvas の合成は CPU で行います。停止したページは新しいブラウザで自動的に再試行されます。NVIDIA GPU が見つからない場合はソフトウェア描画に切り替えず、エラーで終了します（`EXPLAINER_REQUIRE_GPU`）。
+
+GPU 設定は [`environment.yml`](../../environment.yml) の `variables` です。NVIDIA GPU のある WSL2 でない場合は、環境を作成する前に `renders on the NVIDIA GPU` コメント以下のブロックを削除してください。レンダリングは CPU で実行されます。ネイティブ Linux での GPU レンダリングは未検証です。ローンチトレーラー（`npm run trailer`）とサムネイルの JPEG 出力も Linux で動作します。
 
 ---
 

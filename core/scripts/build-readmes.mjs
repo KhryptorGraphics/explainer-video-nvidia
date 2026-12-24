@@ -173,6 +173,8 @@ ${pack.studioSub}
 
 [${pack.nav[1]}](#quick-start) · [${pack.guideNav}](https://x.com/AveryRunsAI/status/2129862667384897708) · [${pack.nav[2]}](#styles) · [${pack.nav[3]}](#faq) · [${pack.nav[5]}](#community)
 
+${pack.linuxNote}
+
 [**${pack.watchWithSound}**](${galleryUrl})
 
 <br/>
@@ -248,6 +250,29 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 \`\`\`
 
 </details>
+
+<a id="nvidia-linux"></a>
+
+${pack.linuxHeading}
+
+${pack.linuxIntro}
+
+${pack.linuxNeeds}
+
+\`\`\`bash
+git clone https://github.com/KhryptorGraphics/explainer-video-nvidia.git
+cd explainer-video-nvidia
+conda env create -f environment.yml   # Python, Node, ffmpeg with NVENC, GPU settings
+conda activate explainer-video
+npm ci
+sudo apt install espeak-ng            # offline voice fallback
+node core/cli.mjs render wealth-scale-skyscraper --out out/demo.mp4
+npm run serve                         # gallery: http://127.0.0.1:4173/docs/index.html
+\`\`\`
+
+${pack.linuxGpu}
+
+${pack.linuxOther.replace("(environment.yml)", `(${repoRel}environment.yml)`)}
 
 ---
 
