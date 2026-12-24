@@ -12,7 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { startStaticServer, REPO_ROOT, isDirectCliRun, resolvePythonBin } from "./server.mjs";
-import { launchHeadlessBrowser, resolveTargetUrl } from "./browser.mjs";
+import { evaluateWithin, openScene, resolveTargetUrl, withBrowser } from "./browser.mjs";
 
 function overlapMetrics(a, b) {
   const ix0 = Math.max(a.x0, b.x0);
@@ -28,16 +28,13 @@ function overlapMetrics(a, b) {
   return inter / Math.min(areaA, areaB);
 }
 
-export async function runReadcheck({
-  target,
-  aspects = ["16:9", "9:16"],
-  samples = 8,
-  browserInstance = null,
-} = {}) {
+export async function runReadcheck({ browserInstance = null, ...options } = {}) {
+  return withBrowser((browser) => checkInBrowser(browser, options), browserInstance);
+}
+
+async function checkInBrowser(browser, { target, aspects = ["16:9", "9:16"], samples = 8 }) {
   const resolved = resolveTargetUrl(target, "", REPO_ROOT);
   const srv = await startStaticServer({ rootDir: REPO_ROOT, extraMount: resolved.extraMount });
-  const ownBrowser = !browserInstance;
-  const browser = browserInstance || (await launchHeadlessBrowser());
 
   const report = {
     target,
@@ -57,12 +54,12 @@ export async function runReadcheck({
 
       const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
       const url = `${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1${extraQ}`;
-      await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
-      await page.waitForFunction(() => window.READY === true && typeof window.__EXPLAINER_READCHECK__ === "function", null, {
-        timeout: 12000,
+      await openScene(page, url, () => window.READY === true && typeof window.__EXPLAINER_READCHECK__ === "function", {
+        gotoTimeout: 25000,
+        readyTimeout: 12000,
       });
 
-      const dur = await page.evaluate(() => window.DUR || 12);
+      const dur = await evaluateWithin(page, () => window.DUR || 12);
       const issues = [];
       if (pageErrors.length) {
         issues.push(...pageErrors.map((m) => `JS pageerror: ${m}`));
@@ -73,7 +70,7 @@ export async function runReadcheck({
 
       for (let i = 0; i < samples; i++) {
         const t = Number((((i + 0.45) / samples) * dur).toFixed(2));
-        const snap = await page.evaluate((sec) => window.__EXPLAINER_READCHECK__(sec), t);
+        const snap = await evaluateWithin(page, (sec) => window.__EXPLAINER_READCHECK__(sec), t);
 
         const edgePad = 14;
         for (const box of snap.texts) {
@@ -134,7 +131,6 @@ export async function runReadcheck({
 
     return report;
   } finally {
-    if (ownBrowser) await browser.close();
     await srv.close();
   }
 }

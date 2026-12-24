@@ -1,0 +1,36 @@
+name: explainer-video
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - nodejs=24
+  - ffmpeg
+  - numpy
+  - scipy
+  - pillow
+  - pip
+  - pip:
+      - edge-tts
+# Outside conda: `brew install espeak-ng` (not on conda-forge) gives the offline voice fallback.
+variables:
+  # Headless Chrome hangs when it can reach the WSLg display; rendering needs no display.
+  DISPLAY: ""
+  WAYLAND_DISPLAY: ""
+  # `python` is the env's interpreter even when another `python3` comes first on PATH.
+  EXPLAINER_PYTHON: python
+  # The rest renders on the NVIDIA GPU under WSL (drop it on other machines):
+  # Chrome's ANGLE on Mesa's D3D12 driver. Chrome's GPU compositor deadlocks on it, so Chrome
+  # composites in software: WebGL and NVENC use the GPU, 2D canvas runs on the CPU.
+  GALLIUM_DRIVER: d3d12
+  MESA_D3D12_DEFAULT_ADAPTER_NAME: NVIDIA
+  EGL_PLATFORM: surfaceless
+  mesa_glthread: "false"
+  GALLIUM_THREAD: "0"
+  EXPLAINER_CHROME_ARGS: --enable-gpu --use-angle=gl-egl --disable-gpu-compositing
+  EXPLAINER_REQUIRE_GPU: NVIDIA
+  # Closing a WebGL page can deadlock this GPU path, so every page gets its own Chrome;
+  # a page that still stalls is retried in a new one.
+  EXPLAINER_ISOLATE_PAGES: "1"
+  EXPLAINER_BROWSER_ATTEMPTS: "3"
+  EXPLAINER_VIDEO_ENCODER: h264_nvenc

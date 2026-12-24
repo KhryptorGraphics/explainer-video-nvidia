@@ -9,9 +9,22 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
 import { startStaticServer, REPO_ROOT, isDirectCliRun, resolvePythonBin } from "./server.mjs";
-import { launchHeadlessBrowser, resolveTargetUrl } from "./browser.mjs";
+import { evaluateWithin, openScene, resolveTargetUrl, withBrowser } from "./browser.mjs";
 
-export async function renderExplainer({
+/** EXPLAINER_VIDEO_ENCODER=h264_nvenc encodes on an NVIDIA GPU; libx264 (CPU) is the default. */
+export function videoEncoderArgs(x264Preset = "fast") {
+  const encoder = process.env.EXPLAINER_VIDEO_ENCODER || "libx264";
+  if (encoder === "libx264") return ["-c:v", "libx264", "-preset", x264Preset, "-crf", "18"];
+  if (encoder === "h264_nvenc") return ["-c:v", "h264_nvenc", "-preset", "p7", "-tune", "hq", "-rc", "vbr", "-cq", "19", "-b:v", "0"];
+  throw new Error(`Unknown EXPLAINER_VIDEO_ENCODER "${encoder}": use libx264 or h264_nvenc`);
+}
+
+/** Renders a scene to MP4, WebP and/or poster; a stalled Chrome is retried in a new browser (see withBrowser). */
+export async function renderExplainer({ browserInstance = null, ...options } = {}) {
+  return withBrowser((browser) => renderInBrowser(browser, options), browserInstance);
+}
+
+async function renderInBrowser(browser, {
   target,
   aspect = "16:9",
   fps = 30,
@@ -28,12 +41,9 @@ export async function renderExplainer({
   posterTime = null,
   posterWidth = 960,
   audioPath = null,
-  browserInstance = null,
-} = {}) {
+}) {
   const resolved = resolveTargetUrl(target, "", REPO_ROOT);
   const srv = await startStaticServer({ rootDir: REPO_ROOT, extraMount: resolved.extraMount });
-  const ownBrowser = !browserInstance;
-  const browser = browserInstance || (await launchHeadlessBrowser());
 
   const normAspect = aspect.replace("x", ":") === "9:16" ? "9:16" : "16:9";
   const baseW = normAspect === "9:16" ? 1080 : 1920;
@@ -49,12 +59,9 @@ export async function renderExplainer({
     const page = await context.newPage();
     const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
     const fullUrl = `${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(normAspect)}&capture=1${extraQ}`;
-    await page.goto(fullUrl, { waitUntil: "networkidle", timeout: 30000 });
-    await page.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, {
-      timeout: 15000,
-    });
+    await openScene(page, fullUrl, () => window.READY === true && typeof window.seekTo === "function", { readyTimeout: 15000 });
 
-    const pageMeta = await page.evaluate(() => ({
+    const pageMeta = await evaluateWithin(page, () => ({
       duration: window.DUR || (window.EXPLAINER_META && window.EXPLAINER_META.duration) || 12,
       id: (window.EXPLAINER_META && window.EXPLAINER_META.id) || "explainer",
       title: (window.EXPLAINER_META && window.EXPLAINER_META.title) || "",
@@ -66,7 +73,7 @@ export async function renderExplainer({
     if (outPoster) {
       fs.mkdirSync(path.dirname(path.resolve(outPoster)), { recursive: true });
       const pTime = posterTime !== null ? Number(posterTime) : Math.min(pageMeta.duration * 0.42, 4.2);
-      await page.evaluate((t) => window.seekTo(t), pTime);
+      await evaluateWithin(page, (t) => window.seekTo(t), pTime);
       const pngBuf = await page.screenshot({ type: "png" });
       const tmpPng = path.join(os.tmpdir(), `poster-${Date.now()}-${Math.random().toString(36).slice(2)}.png`);
       fs.writeFileSync(tmpPng, pngBuf);
@@ -88,7 +95,7 @@ export async function renderExplainer({
         for (const anchor of anchors) {
           for (let s = 0; s < framesPerShot; s++) {
             const t = clampTime(anchor + s / webpFps, 0, d - 0.05);
-            await page.evaluate((sec) => window.seekTo(sec), t);
+            await evaluateWithin(page, (sec) => window.seekTo(sec), t);
             const jpg = await page.screenshot({ type: "jpeg", quality: 88 });
             fs.writeFileSync(path.join(tmpDir, `f_${String(frameIdx++).padStart(4, "0")}.jpg`), jpg);
           }
@@ -98,7 +105,7 @@ export async function renderExplainer({
         const frameCount = Math.max(8, Math.round(clipDur * webpFps));
         for (let i = 0; i < frameCount; i++) {
           const t = startTime + i / webpFps;
-          await page.evaluate((sec) => window.seekTo(sec), t);
+          await evaluateWithin(page, (sec) => window.seekTo(sec), t);
           const jpg = await page.screenshot({ type: "jpeg", quality: 88 });
           fs.writeFileSync(path.join(tmpDir, `f_${String(i).padStart(4, "0")}.jpg`), jpg);
         }
@@ -128,19 +135,7 @@ export async function renderExplainer({
       if (viewW % 2 !== 0 || viewH % 2 !== 0) {
         ffArgs.push("-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2");
       }
-      ffArgs.push(
-        "-c:v",
-        "libx264",
-        "-preset",
-        "fast",
-        "-crf",
-        "18",
-        "-pix_fmt",
-        "yuv420p",
-        "-movflags",
-        "+faststart",
-        tmpSilent
-      );
+      ffArgs.push(...videoEncoderArgs(), "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmpSilent);
 
       await new Promise((resolve, reject) => {
         const ff = spawn("ffmpeg", ffArgs, { stdio: ["pipe", "ignore", "pipe"] });
@@ -156,7 +151,7 @@ export async function renderExplainer({
           try {
             for (let f = 0; f < totalFrames; f++) {
               const t = startTime + f / fps;
-              await page.evaluate((sec) => window.seekTo(sec), t);
+              await evaluateWithin(page, (sec) => window.seekTo(sec), t);
               const buf = await page.screenshot({ type: "jpeg", quality: 92 });
               if (!ff.stdin.write(buf)) {
                 await new Promise((r) => ff.stdin.once("drain", r));
@@ -195,7 +190,6 @@ export async function renderExplainer({
     await context.close();
     return { meta: pageMeta, aspect: normAspect, outMp4, outWebp, outPoster };
   } finally {
-    if (ownBrowser) await browser.close();
     await srv.close();
   }
 }

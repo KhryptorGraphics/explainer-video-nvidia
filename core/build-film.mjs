@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { startStaticServer, REPO_ROOT, isDirectCliRun, resolvePythonBin } from "./render/server.mjs";
-import { launchHeadlessBrowser, resolveTargetUrl } from "./render/browser.mjs";
+import { evaluateWithin, launchHeadlessBrowser, openScene, resolveTargetUrl, withBrowser } from "./render/browser.mjs";
 import { runReadcheck } from "./render/readcheck.mjs";
 import { renderExplainer } from "./render/render-video.mjs";
 
@@ -43,19 +43,20 @@ export async function buildCompleteFilm({
     const srv = await startStaticServer({ rootDir: REPO_ROOT, extraMount: resolved.extraMount });
     let meta;
     try {
-      const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
-      const page = await ctx.newPage();
-      const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
-      await page.goto(`${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1${extraQ}`, {
-        waitUntil: "networkidle",
-      });
-      await page.waitForFunction(() => window.READY === true, null, { timeout: 12000 });
-      meta = await page.evaluate(() => ({
-        ...(window.EXPLAINER_META || {}),
-        duration: window.DUR || (window.EXPLAINER_META && window.EXPLAINER_META.duration) || 12,
-        events: window.EV || (window.EXPLAINER_META && window.EXPLAINER_META.events) || [],
-      }));
-      await ctx.close();
+      meta = await withBrowser(async (current) => {
+        const ctx = await current.newContext({ viewport: { width: 1920, height: 1080 } });
+        const page = await ctx.newPage();
+        const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
+        const url = `${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1${extraQ}`;
+        await openScene(page, url, () => window.READY === true, { readyTimeout: 12000 });
+        const found = await evaluateWithin(page, () => ({
+          ...(window.EXPLAINER_META || {}),
+          duration: window.DUR || (window.EXPLAINER_META && window.EXPLAINER_META.duration) || 12,
+          events: window.EV || (window.EXPLAINER_META && window.EXPLAINER_META.events) || [],
+        }));
+        await ctx.close();
+        return found;
+      }, browser);
     } finally {
       await srv.close();
     }
