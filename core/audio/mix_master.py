@@ -44,11 +44,12 @@ def compute_ducking_envelope(voice: np.ndarray, total_n: int, duck_db: float = -
     # Smooth RMS-like detector (120ms window)
     win = max(1, int(0.12 * SR))
     kernel = np.ones(win) / win
-    level = np.convolve(mono_abs, kernel, mode="same")
+    # FFT convolution: np.convolve sends every sample to BLAS ddot, which thrashes all cores at this size.
+    level = signal.oaconvolve(mono_abs, kernel, mode="same")
     active = (level > 0.015).astype(np.float64)
     # Smooth attack/release envelope (220ms)
     rel_win = max(1, int(0.22 * SR))
-    smooth = np.convolve(active, np.ones(rel_win) / rel_win, mode="same")
+    smooth = signal.oaconvolve(active, np.ones(rel_win) / rel_win, mode="same")
     duck_gain = 10.0 ** (duck_db / 20.0)
     env[:vlen] = 1.0 - np.clip(smooth * 1.25, 0.0, 1.0) * (1.0 - duck_gain)
     return env
